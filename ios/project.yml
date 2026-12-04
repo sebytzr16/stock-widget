@@ -1,0 +1,107 @@
+name: StockWidget
+options:
+  bundleIdPrefix: io.github.sebytzr16
+  deploymentTarget:
+    iOS: "18.0"
+settingGroups:
+  common:
+    base:
+      SDKROOT: iphoneos
+      IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      SWIFT_VERSION: "5.0"
+      # The build number. iOS caches an app's icon per build number (notifications included),
+      # so raise it with every build you install; both targets must share it.
+      CURRENT_PROJECT_VERSION: "2"
+    configs:
+      Debug:
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        ONLY_ACTIVE_ARCH: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        ENABLE_TESTABILITY: YES
+      Release:
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+        SWIFT_COMPILATION_MODE: wholemodule
+targets:
+  StockWidget:
+    type: application
+    attributes:
+      SystemCapabilities:
+        com.apple.ApplicationGroups.iOS:
+          enabled: 1
+    platform: iOS
+    sources:
+      - path: StockWidget
+        excludes: ["*.entitlements"]
+      - Shared
+    dependencies:
+      - target: StockWidgetExtension
+    info:
+      path: StockWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Stock Widget
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIBackgroundModes: [fetch]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Lets the app reach an alert server running on your own network.
+        BGTaskSchedulerPermittedIdentifiers:
+          - io.github.sebytzr16.stockwidget.refresh
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.sebytzr16.stockwidget
+            CFBundleURLSchemes: [stockwidget]
+    entitlements:
+      path: StockWidget/StockWidget.entitlements
+      properties:
+        aps-environment: development
+        com.apple.security.application-groups:
+          - group.io.github.sebytzr16.stockwidget
+    settings:
+      groups: [common]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.sebytzr16.stockwidget
+        PRODUCT_NAME: StockWidget
+        # Overridable from the command line, for device builds whose team has no app group yet.
+        CODE_SIGN_ENTITLEMENTS: "$(APP_ENTITLEMENTS:default=StockWidget/StockWidget.entitlements)"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+  StockWidgetExtension:
+    type: app-extension
+    attributes:
+      SystemCapabilities:
+        com.apple.ApplicationGroups.iOS:
+          enabled: 1
+    platform: iOS
+    sources: [StockWidgetExtension, Shared]
+    info:
+      path: StockWidgetExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Stock Widget
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: StockWidgetExtension/StockWidgetExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.io.github.sebytzr16.stockwidget
+    settings:
+      groups: [common]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.sebytzr16.stockwidget.widgets
+        PRODUCT_NAME: StockWidgetExtension
+        CODE_SIGN_ENTITLEMENTS: "$(WIDGET_ENTITLEMENTS:default=StockWidgetExtension/StockWidgetExtension.entitlements)"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
